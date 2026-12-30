@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-quit-guard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "type": "module",
   "keywords": [
@@ -16,7 +16,7 @@
   },
   "bb": {
     "name": "Quit Guard",
-    "description": "Press ⌘Q twice to quit bb on your Mac, so one stray shortcut doesn't close it.",
+    "description": "Press ⌘Q or ⌘W twice to quit bb or close its window on your Mac, so one stray shortcut doesn't.",
     "branding": {
       "icon": "Lock"
     },

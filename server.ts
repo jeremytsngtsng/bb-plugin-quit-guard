@@ -4,8 +4,8 @@ export default function plugin(bb: BbPluginApi) {
   bb.settings.define({
     warnBeforeQuit: {
       type: "boolean",
-      label: "Warn before quitting with ⌘Q",
-      description: "Require a second ⌘Q within 3 seconds to quit.",
+      label: "Warn before ⌘Q quits or ⌘W closes the window",
+      description: "Require a second press within 3 seconds.",
       default: true,
     },
   });

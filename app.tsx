@@ -4,12 +4,34 @@ import { toast } from "sonner";
 
 declare global {
   interface Window {
-    bbDesktop?: { platform: string };
+    bbDesktop?: {
+      platform: string;
+      onCloseWindowRequest?: (listener: () => boolean) => () => void;
+    };
   }
 }
 
-const TOAST_ID = "quit-guard";
 const ARM_MS = 3000;
+
+function createGuard(id: string, message: string) {
+  let armedUntil = 0;
+  return {
+    /** True on the second press; otherwise arms and shows the message. */
+    confirm() {
+      if (Date.now() < armedUntil) {
+        this.reset();
+        return true;
+      }
+      armedUntil = Date.now() + ARM_MS;
+      toast(message, { id, duration: ARM_MS });
+      return false;
+    },
+    reset() {
+      armedUntil = 0;
+      toast.dismiss(id);
+    },
+  };
+}
 
 function QuitGuard() {
   const { values, isLoading } = useSettings();
@@ -21,26 +43,28 @@ function QuitGuard() {
 
   useEffect(() => {
     if (!enabled) return;
-    let armedUntil = 0;
+    const quit = createGuard("quit-guard", "Press ⌘Q again to quit");
+    const close = createGuard("quit-guard-close", "Press ⌘W again to close the window");
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      if (event.key.toLowerCase() !== "q") return;
-      if (!event.repeat && Date.now() < armedUntil) {
-        // No preventDefault: the app menu receives this press and quits.
-        armedUntil = 0;
-        toast.dismiss(TOAST_ID);
-        return;
-      }
-      event.preventDefault();
+      const key = event.key.toLowerCase();
+      if (key !== "q" && key !== "w") return;
       // A held key repeats; it must neither count as the second press nor re-arm.
-      if (event.repeat) return;
-      armedUntil = Date.now() + ARM_MS;
-      toast("Press ⌘Q again to quit", { id: TOAST_ID, duration: ARM_MS });
+      if (event.repeat) event.preventDefault();
+      // Without preventDefault, the app menu receives the press and quits.
+      else if (key === "q" && !quit.confirm()) event.preventDefault();
     };
     window.addEventListener("keydown", onKeyDown, true);
+    // ⌘W is not caught above: bb first uses it to close a panel tab, and sends
+    // this request only when no tab took the key. True keeps the window open.
+    const stopCloseGuard = window.bbDesktop?.onCloseWindowRequest?.(() => !close.confirm());
+
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
-      toast.dismiss(TOAST_ID);
+      stopCloseGuard?.();
+      quit.reset();
+      close.reset();
     };
   }, [enabled]);
 
