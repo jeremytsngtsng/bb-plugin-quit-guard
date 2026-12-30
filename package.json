@@ -1,0 +1,44 @@
+{
+  "name": "bb-plugin-quit-guard",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "bb-plugin",
+    "macos",
+    "keyboard-shortcuts",
+    "quit",
+    "confirmation"
+  ],
+  "engines": {
+    "bb": ">=0.52",
+    "bbPluginSdk": ">=0.6.343"
+  },
+  "bb": {
+    "name": "Quit Guard",
+    "description": "Press ⌘Q twice to quit bb on your Mac, so one stray shortcut doesn't close it.",
+    "branding": {
+      "icon": "Lock"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx",
+    "skills": []
+  },
+  "bbMarketplace": {
+    "category": "utilities"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "build": "bb plugin build"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.343",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "hono": "^4.11.9",
+    "sonner": "^2.0.8",
+    "typescript": "^5.7.0",
+    "zod": "^4.6.5"
+  }
+}
